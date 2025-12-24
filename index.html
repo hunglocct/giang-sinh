@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="VN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIÁNG SINH AN LÀNH</title>
+    <link rel="icon" href="https://i.ibb.co/C3v9bwFd/taoanhdep-logo-khien-57113.jpg" type="image/jpg">
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #000000;
+            font-family: 'Times New Roman', serif;
+        }
+
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 40px;
+            box-sizing: border-box;
+        }
+
+        .ui-hidden {
+            opacity: 0;
+            pointer-events: none !important;
+        }
+
+        #loader {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease-out;
+        }
+
+        .loader-text {
+            color: #d4af37;
+            font-size: 18px;
+            letter-spacing: 4px;
+            margin-top: 20px;
+            text-transform: uppercase;
+            font-weight: 100;
+            font-family: 'Cinzel', serif;
+        }
+
+        .loading-bar-container {
+            width: 200px;
+            height: 3px;
+            background: rgba(212, 175, 55, 0.2);
+            margin-top: 15px;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .loading-bar {
+            width: 0%;
+            height: 100%;
+            background: #d4af37;
+            box-shadow: 0 0 10px #d4af37;
+            animation: loadProgress 2.5s ease-out forwards;
+        }
+
+        @keyframes loadProgress {
+            0% {
+                width: 0%;
+            }
+
+            100% {
+                width: 100%;
+            }
+        }
+
+
+
+        h1 {
+            color: #fceea7;
+            font-size: 56px;
+            margin: 0;
+            font-weight: 400;
+            letter-spacing: 6px;
+            text-shadow: 0 0 50px rgba(252, 238, 167, 0.6);
+            background: linear-gradient(to bottom, #fff, #eebb66);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-family: 'Cinzel', 'Times New Roman', serif;
+            opacity: 0.9;
+            transition: opacity 0.5s ease;
+        }
+
+        #main-menu-container {
+            position: absolute;
+            bottom: 80px;
+            left: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 100;
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            visibility: hidden;
+        }
+
+        #main-menu-container.open {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+            visibility: visible;
+        }
+
+        .menu-item {
+            background: rgba(10, 10, 10, 0.9);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            border-radius: 12px;
+            padding: 8px 16px;
+            color: #d4af37;
+            text-transform: uppercase;
+            font-size: 10px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.2s;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 160px;
+        }
+
+        .menu-item:hover {
+            background: #d4af37;
+            color: #000;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+        }
+
+        .menu-item.active {
+            border-color: #d4af37;
+            box-shadow: 0 0 5px rgba(212, 175, 55, 0.5);
+        }
+
+        .menu-upload-btn {
+            background: rgba(20, 20, 20, 0.6);
+            border: 1px dashed rgba(212, 175, 55, 0.6);
+            color: rgba(255, 255, 255, 0.7);
+            border-radius: 12px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 10px;
+            text-transform: uppercase;
+            width: 160px;
+            transition: all 0.2s;
+        }
+
+        .menu-upload-btn:hover {
+            border-style: solid;
+            background: rgba(212, 175, 55, 0.2);
+            color: #d4af37;
+        }
+
+        .control-btn {
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.5);
+            font-family: 'Times New Roman', serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 5px 10px;
+            border-bottom: 1px solid transparent;
+        }
+
+        .control-btn.active {
+            color: #d4af37;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+            border-bottom: 1px solid #d4af37;
+        }
+
+        .control-btn:hover {
+            color: #fff;
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        #webcam-wrapper {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: 120px;
+            border-radius: 8px;
+            overflow: hidden;
+            opacity: 0;
+            display: none;
+            pointer-events: none;
+            transition: opacity 0.5s;
+            z-index: 90;
+        }
+
+        #webcam-wrapper.visible {
+            display: block;
+            opacity: 1;
+        }
+
+        #ui-toggle-btn {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(10, 10, 10, 0.8);
+            border: 1px solid rgba(212, 175, 55, 0.6);
+            color: #d4af37;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 101;
+            font-size: 24px;
+            pointer-events: auto;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s;
+        }
+
+        #ui-toggle-btn:hover {
+            background: #d4af37;
+            color: #000;
+            transform: scale(1.1);
+        }
+
+        #ui-toggle-btn.active {
+            background: #d4af37;
+            color: #000;
+            transform: rotate(90deg);
+        }
+
+        #ui-toggle-btn:hover {
+            background: #d4af37;
+            color: #000;
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+        }
+    </style>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap');
+    </style>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+                "@mediapipe/tasks-vision": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/+esm"
+            }
+        }
+    </script>
+</head>
+
+<body>
+
+    <div id="loader">
+        <div class="loader-text">GIÁNG SINH AN LÀNH</div>
+        <div class="loading-bar-container">
+            <div class="loading-bar"></div>
+        </div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <div id="ui-layer">
+        <h1></h1>
+
+        <div id="main-menu-container">
+            <div class="menu-item active" id="btn-touch">Cảm ứng / Chuột</div>
+            <div class="menu-item" id="btn-cam">Webcam</div>
+
+            <label class="menu-upload-btn" title="Thêm ảnh">
+                + Thêm ảnh
+                <input type="file" id="file-input" multiple accept="image/*" style="display:none;">
+            </label>
+        </div>
+
+        <button id="ui-toggle-btn" title="Menu">
+            <i style="font-style: normal;">+</i>
+        </button>
+    </div>
+
+    <div id="webcam-wrapper">
+        <video id="webcam" autoplay playsinline style="display:none;"></video>
+        <canvas id="webcam-preview"></canvas>
+    </div>
+
+    <script type="module" src="./main.js"></script>
+</body>
+
+</html>
